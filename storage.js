@@ -1,4 +1,6 @@
-const DB='baseball-chronicle-v1',SCHEMA=1;let db;
+export const world=new URLSearchParams(location.search).get('world')==='npb'?'npb':'fantasy';
+export const mode=new URLSearchParams(location.search).get('mode')==='growth'?'growth':'peak';
+const DB=world==='npb'?'baseball-chronicle-npb-'+mode+'-v1':'baseball-chronicle-v1',SCHEMA=1;let db;
 const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
 const done=t=>new Promise((resolve,reject)=>{t.oncomplete=()=>resolve();t.onabort=()=>reject(t.error??Error('保存が中断されました'));t.onerror=()=>reject(t.error??Error('保存失敗'));});
 export async function openDB(){if(db)return db;const r=indexedDB.open(DB,SCHEMA);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('state');const g=d.createObjectStore('games',{keyPath:'id'});g.createIndex('year','year');d.createObjectStore('seasons',{keyPath:'year'});};db=await request(r);db.onversionchange=()=>{db.close();db=null;};return db;}
